@@ -242,6 +242,66 @@ begin
 end;
 $$;
 
+-- Apagar DE VEZ um ex-membro: o jogador some com tudo que é dele (pontuações, resultados de
+-- torneio, partidas de damas, login). Só pra quem já está como ex-membro (ativo = false),
+-- pra ninguém apagar por engano quem ainda está no clã. Conta de admin nunca é apagada.
+-- p_scores: as partidas que o site juntou nesse nick (pega também as gravadas com "[COBR]" ou
+-- espaço a mais, que o nome exato não acha). Com p_id nulo apaga só elas (nick sem cadastro).
+-- Devolve {res: ok | ainda_no_cla | tem_torneio | nao_existe, partidas, prints: [caminhos pro site apagar]}
+drop function if exists public.admin_apagar_ex_membro(uuid);
+create or replace function public.admin_apagar_ex_membro(p_id uuid, p_scores uuid[] default '{}')
+returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare
+  r players%rowtype;
+  v_prints text[] := '{}';
+  v_qtd integer;
+begin
+  p_scores := coalesce(p_scores, '{}');
+  select * into r from players where id = p_id;
+  perform exigir_admin('apagar ex-membro de vez', jsonb_build_object('id', p_id, 'nick', r.nick,
+    'partidas', (select count(*) from scores where id = any(p_scores) or lower(btrim(player)) = lower(btrim(r.nick)))));
+  -- nick sem cadastro: só as partidas
+  if p_id is null then
+    select coalesce(array_agg(print_path) filter (where nullif(print_path, '') is not null), '{}'), count(*)
+      into v_prints, v_qtd from scores where id = any(p_scores);
+    delete from scores where id = any(p_scores);
+    return jsonb_build_object('res', 'ok', 'partidas', v_qtd, 'prints', to_jsonb(v_prints));
+  end if;
+  if r.id is null then return jsonb_build_object('res', 'nao_existe'); end if;
+  if r.ativo and not r.amigo then return jsonb_build_object('res', 'ainda_no_cla'); end if;
+  -- damas: quem está numa chave de torneio fica (a chave mostra o nome dele)
+  if to_regclass('public.jogos_torneio_confrontos') is not null
+     and (exists(select 1 from jogos_torneio_confrontos where p_id in (a, b, vencedor))
+          or exists(select 1 from jogos_torneios where campeao = p_id)) then
+    return jsonb_build_object('res', 'tem_torneio');
+  end if;
+  -- pontuações do ranking (o gatilho do chat tira as mensagens de massa delas junto)
+  select coalesce(array_agg(print_path) filter (where nullif(print_path, '') is not null), '{}'), count(*)
+    into v_prints, v_qtd
+    from scores where id = any(p_scores) or lower(btrim(player)) = lower(btrim(r.nick));
+  delete from scores where id = any(p_scores) or lower(btrim(player)) = lower(btrim(r.nick));
+  -- resultados lançados em torneio
+  if to_regclass('public.torneio_lancamentos') is not null then
+    v_prints := v_prints || coalesce((select array_agg(print_path) from torneio_lancamentos
+                                       where player_id = p_id and nullif(print_path, '') is not null), '{}');
+    delete from torneio_lancamentos where player_id = p_id;
+  end if;
+  -- partidas de damas (os lances saem junto)
+  if to_regclass('public.jogos_partidas') is not null then
+    delete from jogos_partidas where p_id in (convidou, convidado, brancas, pretas, vencedor, empate_proposto_por);
+  end if;
+  -- login dele (se ainda tiver). Conta de admin nunca.
+  delete from auth.users where id in (select user_id from player_contas where player_id = p_id)
+    and id not in (select user_id from admins);
+  delete from players where id = p_id;
+  return jsonb_build_object('res', 'ok', 'partidas', v_qtd, 'prints', to_jsonb(v_prints));
+end;
+$$;
+revoke all on function public.admin_apagar_ex_membro(uuid, uuid[]) from public, anon;
+grant execute on function public.admin_apagar_ex_membro(uuid, uuid[]) to authenticated;
+
 -- Visitante (anon) não executa nada disso; admin logado (authenticated) sim,
 -- e mesmo assim cada função confere se ele está na tabela admins.
 revoke all on function public.is_admin() from public;
