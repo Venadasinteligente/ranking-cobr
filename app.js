@@ -1085,14 +1085,41 @@ ${faixa(236, 245, `url(#${id}o)`)}${faixa(245, 261, `url(#${id}g)`)}${faixa(261,
       }
       return 'ok';
     }
-    const res = await rpcAdmin('admin_apagar_ex_membro', { p_id: r.id || null, p_scores: partidasDoNick(r).map((p) => p.id) });
+    let res;
+    try {
+      res = await rpcAdmin('admin_apagar_ex_membro', { p_id: r.id || null, p_scores: partidasDoNick(r).map((p) => p.id) });
+    } catch (e) {
+      // banco ainda sem a função nova: apaga pelas funções antigas (partida por partida, depois o jogador)
+      if (!/could not find the function|schema cache|does not exist/i.test(e.message || '')) throw e;
+      return apagarDeVezAntigo(r);
+    }
     if (!res || res.res !== 'ok') return (res && res.res) || 'erro';
+    await apagarPrints(res.prints);
+    return 'ok';
+  }
+  async function apagarPrints(lista) {
     // os prints vão junto pra não sobrar imagem perdida no armazenamento
-    const prints = (res.prints || []).filter(Boolean);
+    const prints = (lista || []).filter(Boolean);
     for (let i = 0; i < prints.length; i += 100) {
       try { await sb.storage.from(BUCKET).remove(prints.slice(i, i + 100)); } catch (e) { console.error(e); }
     }
-    return 'ok';
+  }
+  async function apagarDeVezAntigo(r) {
+    if (r.id && r.ativo && !r.amigo) return 'ainda_no_cla';
+    const prints = [];
+    const ids = partidasDoNick(r).map((p) => p.id);
+    for (let i = 0; i < ids.length; i += 5) {
+      const lote = await Promise.all(ids.slice(i, i + 5).map((id) => rpcAdmin('admin_delete_score', { p_id: id })));
+      prints.push(...lote);
+    }
+    if (r.id) {
+      for (const l of lancamentos.filter((x) => x.player_id === r.id)) prints.push(await rpcAdmin('admin_apagar_lancamento', { p_id: l.id }));
+    }
+    await apagarPrints(prints);
+    if (!r.id) return 'ok';
+    const res = await rpcAdmin('admin_delete_player', { p_id: r.id });
+    // partidas de damas seguram o cadastro: as pontuações já foram, ele fica só como ex-membro
+    return res === 'ok' ? 'ok' : res === 'tem_partidas' || res === 'tem_torneio' ? 'so_pontos' : res;
   }
   const motivoNaoApagou = (res, nick) => (res === 'tem_torneio'
     ? `${nick} está na chave de um torneio de damas, então não dá pra apagar.`
@@ -1104,10 +1131,12 @@ ${faixa(236, 245, `url(#${id}o)`)}${faixa(245, 261, `url(#${id}g)`)}${faixa(261,
     confirmar('APAGAR DE VEZ?', `${comTag(r.nick)} sai do site${n ? ` com ${n === 1 ? 'a partida' : `as ${fmt(n)} partidas`} e os prints` : ''}. O ranking das temporadas é refeito sem ele. Não dá pra desfazer.`, 'Apagar de vez', async () => {
       try {
         const res = await apagarDeVez(r);
-        if (res !== 'ok') return toast(motivoNaoApagou(res, comTag(r.nick)), true);
+        if (res !== 'ok' && res !== 'so_pontos') return toast(motivoNaoApagou(res, comTag(r.nick)), true);
         if (!DEMO) await carregar();
         render();
-        toast(`${comTag(r.nick)} foi apagado com as pontuações.`);
+        toast(res === 'so_pontos'
+          ? `Pontuações de ${comTag(r.nick)} apagadas. Ele fica na lista de ex-membros por causa das partidas de damas.`
+          : `${comTag(r.nick)} foi apagado com as pontuações.`);
       } catch (e) {
         console.error(e);
         if (!erroSessao(e)) toast('Não deu pra apagar agora. (' + (e.message || 'erro') + ')', true);
@@ -1129,7 +1158,7 @@ ${faixa(236, 245, `url(#${id}o)`)}${faixa(245, 261, `url(#${id}g)`)}${faixa(261,
         for (const r of lista) {
           btn.textContent = `Apagando ${ok + falhas.length + 1} de ${lista.length}...`;
           const res = await apagarDeVez(r);
-          if (res === 'ok') ok++; else falhas.push(r.nick);
+          if (res === 'ok' || res === 'so_pontos') ok++; else falhas.push(r.nick);
         }
       } catch (e) {
         console.error(e);
