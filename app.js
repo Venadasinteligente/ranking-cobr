@@ -238,7 +238,7 @@
   const nomeMes = (t) => new Date(t).toLocaleDateString('pt-BR', { month: 'long' });
 
   // ---------- troféus das temporadas ----------
-  // Cada temporada tem a pedra do mês dela nas faixas da base, nos olhos das cobras e no globo.
+  // Cada mês tem a sua taça (desenho próprio) e a pedra do mês dela.
   const GEMAS = [
     ['Granada', '#C21E3A'], ['Ametista', '#9B5DE5'], ['Água-marinha', '#4FD1E6'], ['Diamante', '#DCEBFF'],
     ['Esmeralda', '#14C36B'], ['Pérola', '#EFE4D2'], ['Rubi', '#E8174F'], ['Peridoto', '#A3D930'],
@@ -250,51 +250,268 @@
     return '#' + ((1 << 24) | (c(16) << 16) | (c(8) << 8) | c(0)).toString(16).slice(1);
   }
   const escXml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  let trofeuSeq = 0;
-  // mes 0-11; nick vazio = troféu ainda em disputa
-  function trofeuSVG(mes, ano, nick) {
-    const id = 'tf' + (++trofeuSeq);
-    const g = GEMAS[mes % 12][1];
-    const gc = misturar(g, '#FFFFFF', 0.55), ge = misturar(g, '#000000', 0.55);
-    const mesTxt = new Date(ano, mes, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
-    const bruto = nick ? nick.toUpperCase() : 'EM DISPUTA';
-    const placa = escXml(bruto);
-    const fonte = Math.min(15, Math.round(80 / (bruto.length * 0.47) * 10) / 10); // nick grande diminui pra caber na placa
-    // largura da base cresce pra baixo (estilo taça do mundo)
-    const faixa = (y1, y2, fill) => {
-      const w = (y) => 30 + (y - 236) * 0.2;
-      return `<path d="M${100 - w(y1)} ${y1}H${100 + w(y1)}L${100 + w(y2)} ${y2}H${100 - w(y2)}Z" fill="${fill}"/>`;
-    };
-    const cobraLow = 'M76 254C68 226 124 222 120 196';
-    const cobraUp = 'M120 196C117 166 58 168 56 134C54 112 42 94 48 70C53 48 64 34 80 31';
-    const cobra = (d) => `<path d="${d}" stroke="#3E2304" stroke-width="15"/>`
-      + `<path d="${d}" stroke="url(#${id}o)" stroke-width="12"/>`
-      + `<path d="${d}" stroke="#5A3305" stroke-opacity=".5" stroke-width="7" stroke-dasharray="1.5 4.5"/>`
-      + `<path d="${d}" stroke="#FFF8D8" stroke-opacity=".6" stroke-width="2.2" transform="translate(-1.6 -2)"/>`;
-    const cabeca = `<g transform="translate(80 31) rotate(-12)">`
-      + `<path d="M-7 -9C1 -11 8 -6 13 -3.2C16 -1.6 16 1.6 13 3.2C8 6 1 11 -7 9Z" fill="url(#${id}h)" stroke="#3E2304" stroke-width="1.4"/><path d="M-3 -6C3 -6 8 -3 11 -1" stroke="#FFF8D8" stroke-opacity=".7" stroke-width="1.2" fill="none"/>`
-      + `<circle cx="7" cy="2.2" r="2.2" fill="${gc}"/><circle cx="7.3" cy="2.2" r="1.1" fill="${ge}"/>`
-      + `<path d="M15.5 0H19M19 0L21 -1.8M19 0L21 1.8" stroke="#FF4D3D" stroke-width="1.1" fill="none"/></g>`;
-    const lado = (inv) => `<g${inv ? ' transform="translate(200 0) scale(-1 1)"' : ''}>`;
-    return `<svg class="trofeu-svg" viewBox="0 0 200 340" role="img" aria-label="Troféu da temporada de ${mesTxt} ${ano}${nick ? ', campeão ' + escXml(nick) : ''}" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="${id}o" gradientUnits="userSpaceOnUse" x1="36" y1="0" x2="164" y2="0">
-<stop offset="0" stop-color="#6B3F07"/><stop offset=".28" stop-color="#F2C64A"/><stop offset=".42" stop-color="#FFF3C0"/><stop offset=".58" stop-color="#E3A92B"/><stop offset="1" stop-color="#5E3505"/></linearGradient>
-<linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#4A2A04"/><stop offset=".45" stop-color="#C98E1E"/><stop offset="1" stop-color="#3E2304"/></linearGradient>
-<radialGradient id="${id}s" cx=".36" cy=".3" r=".75">
-<stop offset="0" stop-color="#FFF8D6"/><stop offset=".25" stop-color="#F6CF56"/><stop offset=".7" stop-color="#B57812"/><stop offset="1" stop-color="#4E2B04"/></radialGradient>
-<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B0"/><stop offset=".5" stop-color="#D99A22"/><stop offset="1" stop-color="#6B3F07"/></linearGradient>
-<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="${gc}"/><stop offset=".45" stop-color="${g}"/><stop offset="1" stop-color="${ge}"/></linearGradient>
-<linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#2E2016"/><stop offset="1" stop-color="#0C0806"/></linearGradient>
-<linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1">
-<stop offset=".35" stop-color="#FFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFF" stop-opacity=".75"/><stop offset=".65" stop-color="#FFF" stop-opacity="0"/></linearGradient>
-<clipPath id="${id}k"><circle cx="100" cy="78" r="44"/><path d="M84 236C93 220 95 205 95 190C95 165 86 140 78 120H122C114 140 105 165 105 190C105 205 107 220 116 236Z"/><path d="M70 236H130L142 296H58Z"/></clipPath>
-</defs>
-<ellipse cx="100" cy="334" rx="74" ry="5" fill="#000" opacity=".55"/>
-<path d="M84 236C93 220 95 205 95 190C95 165 86 140 78 120H122C114 140 105 165 105 190C105 205 107 220 116 236Z" fill="url(#${id}c)"/>
+  // metais das taças: e = contorno, d/m/l/m2/d2 = degradê, b = reflexo
+  const METAIS_TACA = {
+    ouro: { e: '#3E2304', d: '#6B3F07', m: '#F2C64A', l: '#FFF3C0', m2: '#E3A92B', d2: '#5E3505', mid: '#C98E1E', esc: '#4A2A04', b: '#FFF8D8', r: '#5A3305' },
+    platina: { e: '#1A202A', d: '#3A4352', m: '#C9D3E1', l: '#FFFFFF', m2: '#9AA7BA', d2: '#2A313D', mid: '#8692A4', esc: '#262C36', b: '#FFFFFF', r: '#3A4352' },
+    rose: { e: '#3A1510', d: '#6E2F24', m: '#EFAA92', l: '#FFEAE0', m2: '#D0806A', d2: '#5C241B', mid: '#B86A55', esc: '#4A1C15', b: '#FFF1EA', r: '#6E2F24' },
+  };
+  const tacaN = (n) => Math.round(n * 10) / 10;
+  // corpo de cobra (com escamas e reflexo) ao longo de um caminho
+  const tacaCobra = (id, M, d, w = 12) => `<path d="${d}" stroke="${M.e}" stroke-width="${w + 3}"/>`
+    + `<path d="${d}" stroke="url(#${id}o)" stroke-width="${w}"/>`
+    + `<path d="${d}" stroke="${M.r}" stroke-opacity=".5" stroke-width="${tacaN(w * .58)}" stroke-dasharray="1.5 4.5"/>`
+    + `<path d="${d}" stroke="${M.b}" stroke-opacity=".6" stroke-width="${tacaN(w * .18)}" transform="translate(-1.6 -2)"/>`;
+  // cabeça de cobra de lado (olha pra +x a partir do pescoço)
+  const tacaCabeca = (id, M, x, y, rot, s = 1, gc = '#FFF', ge = '#000') => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">`
+    + `<path d="M-7 -9C1 -11 8 -6 13 -3.2C16 -1.6 16 1.6 13 3.2C8 6 1 11 -7 9Z" fill="url(#${id}h)" stroke="${M.e}" stroke-width="1.4"/><path d="M-3 -6C3 -6 8 -3 11 -1" stroke="${M.b}" stroke-opacity=".7" stroke-width="1.2" fill="none"/>`
+    + `<circle cx="7" cy="2.2" r="2.2" fill="${gc}"/><circle cx="7.3" cy="2.2" r="1.1" fill="${ge}"/>`
+    + `<path d="M15.5 0H19M19 0L21 -1.8M19 0L21 1.8" stroke="#FF4D3D" stroke-width="1.1" fill="none"/></g>`;
+  // pedra lapidada redonda
+  const tacaPedra = (id, M, x, y, r) => `<circle cx="${x}" cy="${y}" r="${r + 1.6}" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1"/>`
+    + `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}r)"/>`
+    + `<path d="M${x - r * .7} ${y}H${x + r * .7}M${x} ${y - r * .7}V${y + r * .7}" stroke="#FFF" stroke-opacity=".25" stroke-width=".7"/>`
+    + `<ellipse cx="${tacaN(x - r * .35)}" cy="${tacaN(y - r * .4)}" rx="${tacaN(r * .32)}" ry="${tacaN(r * .2)}" fill="#FFF" opacity=".75" transform="rotate(-35 ${tacaN(x - r * .35)} ${tacaN(y - r * .4)})"/>`;
+  // brilho de 4 pontas
+  const tacaFaisca = (x, y, s, atraso) => `<path class="taca-faisca" style="animation-delay:${atraso}s" d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z" fill="#FFF"/>`;
+  // cobra enrolada num cabo: voltas da frente (fr) e de trás (tr); meia(y) = meia largura do cabo
+  function tacaEspiral(id, M, ys, meia, w = 10) {
+    let tr = '', fr = '';
+    for (const y of ys) {
+      const a = meia(y) + 4;
+      fr += tacaCobra(id, M, `M${tacaN(100 - a)} ${y + 11}Q100 ${y + 19} ${tacaN(100 + a)} ${y}`, w);
+      const a2 = meia(y - 17) + 4;
+      const dt = `M${tacaN(100 + a)} ${y}Q100 ${y - 9} ${tacaN(100 - a2)} ${y - 19}`;
+      tr += `<path d="${dt}" stroke="${M.e}" stroke-width="${w + 2}"/><path d="${dt}" stroke="${M.mid}" stroke-opacity=".55" stroke-width="${w - 2}"/>`;
+    }
+    return { tr: `<g fill="none" stroke-linecap="round">${tr}</g>`, fr: `<g fill="none" stroke-linecap="round">${fr}</g>` };
+  }
+
+  // os 12 desenhos (índice = mês). Cada um devolve o corpo da taça (acima da placa) e o recorte do brilho.
+  const TACAS = [
+    // janeiro: naja de capuz aberto atrás de uma coroa
+    { nome: 'Coroa da Naja', metal: 'ouro', faz: (id, M, x) => {
+      const pontas = [[62, 128], [81, 142], [100, 116], [119, 142], [138, 128]];
+      return {
+        corpo: `<path d="M100 30C124 26 156 42 160 72C164 98 142 122 122 140C114 148 112 158 112 170H88C88 158 86 148 78 140C58 122 36 98 40 72C44 42 76 26 100 30Z" fill="url(#${id}s)" stroke="${M.e}" stroke-width="1.8"/>
+<path d="M104 40C126 40 146 52 150 72M96 40C74 40 54 52 50 72M54 102C64 118 78 130 88 146M146 102C136 118 122 130 112 146" fill="none" stroke="${M.e}" stroke-opacity=".3" stroke-width="1.2"/>
+<path d="M52 62C60 48 76 40 88 40M148 62C140 48 124 40 112 40" fill="none" stroke="${M.b}" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M91 60H109V170H91Z" fill="url(#${id}v)" opacity=".55"/>
+<path d="M91 76H109M91 86H109M91 96H109M91 106H109M91 116H109" stroke="${M.e}" stroke-opacity=".3" stroke-width="1"/>
+<path d="M100 98C92 108 72 106 70 92C68 80 82 74 91 82M100 98C108 108 128 106 130 92C132 80 118 74 109 82" fill="none" stroke="${M.e}" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M100 98C92 108 72 106 70 92C68 80 82 74 91 82M100 98C108 108 128 106 130 92C132 80 118 74 109 82" fill="none" stroke="url(#${id}g)" stroke-width="4" stroke-linecap="round"/>
+<circle cx="80" cy="91" r="3.4" fill="${x.ge}"/><circle cx="120" cy="91" r="3.4" fill="${x.ge}"/>
+<path d="M100 16C111 16 119 24 118 36C117 50 109 62 100 62C91 62 83 50 82 36C81 24 89 16 100 16Z" fill="url(#${id}h)" stroke="${M.e}" stroke-width="1.8"/>
+<path d="M90 23C94 19 106 19 110 23" fill="none" stroke="${M.b}" stroke-opacity=".8" stroke-width="1.4"/>
+<path d="M85 32L96 36M115 32L104 36" stroke="${M.e}" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M86 36L96 38L92 43ZM114 36L104 38L108 43Z" fill="${x.gc}" stroke="${M.e}" stroke-width=".8"/><path d="M92 37.5V41.5M108 37.5V41.5" stroke="#000" stroke-width="1.5"/>
+<path d="M97 52H103" stroke="${M.e}" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M100 60V72M100 72L95 78M100 72L105 78" stroke="#FF4D3D" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<path d="M62 202V170L62 128L71.5 160L81 142L90.5 160L100 116L109.5 160L119 142L128.5 160L138 128V170V202Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M62 170H138M62 202H138" stroke="${M.e}" stroke-width="1.4"/>
+<rect x="62" y="172" width="76" height="28" fill="url(#${id}v)" stroke="${M.e}" stroke-width="1"/>
+${pontas.map(([px, py]) => tacaPedra(id, M, px, py - 2, 4.4)).join('')}
+${tacaPedra(id, M, 76, 186, 5)}${tacaPedra(id, M, 124, 186, 5)}
+<path d="M100 176L110 186L100 198L90 186Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1.2"/><path d="M90 186H110M100 176L97 186L100 198L103 186Z" fill="none" stroke="#FFF" stroke-opacity=".5" stroke-width=".7"/>
+<path d="M90 202H110L106 236H94Z" fill="url(#${id}c)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M66 262C70 246 86 238 100 238C114 238 130 246 134 262Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.4"/>
+<path d="M58 262H142L146 280H54Z" fill="url(#${id}p)" stroke="${M.e}" stroke-width="1"/><path d="M56 270H144" stroke="url(#${id}g)" stroke-width="5"/>
+<path d="M50 280H150L154 296H46Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.2"/>`,
+        clip: `<path d="M100 16C124 16 164 60 160 80C156 110 128 150 112 170H88C72 150 44 110 40 80C36 60 76 16 100 16Z"/><path d="M62 202V128L100 116L138 128V202Z"/><path d="M46 238H154V296H46Z"/>`,
+      };
+    } },
+    // fevereiro: cálice de cristal com cobra de platina
+    { nome: 'Cálice de Cristal', metal: 'platina', faz: (id, M, x) => ({
+      corpo: `<path d="M48 40H152C152 98 132 140 100 148C68 140 48 98 48 40Z" fill="url(#${id}g)" opacity=".8"/>
+<path d="M54 44H146C146 96 128 132 100 140C72 132 54 96 54 44Z" fill="url(#${id}r)" opacity=".55"/>
+<path d="M66 42C66 90 80 128 98 146M84 42C84 96 92 130 100 146M116 42C116 96 108 130 100 146M134 42C134 90 120 128 102 146" fill="none" stroke="#FFF" stroke-opacity=".28" stroke-width="1"/>
+<path d="M58 56C60 92 70 118 84 132" fill="none" stroke="#FFF" stroke-opacity=".8" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M48 40H152C152 98 132 140 100 148C68 140 48 98 48 40Z" fill="none" stroke="${M.e}" stroke-width="1.6"/>
+<ellipse cx="100" cy="40" rx="52" ry="9" fill="${x.ge}" fill-opacity=".85" stroke="url(#${id}o)" stroke-width="5"/>
+<ellipse cx="100" cy="40" rx="54.5" ry="11.5" fill="none" stroke="${M.e}" stroke-width="1"/>
+<ellipse cx="86" cy="38" rx="20" ry="3" fill="#FFF" opacity=".35"/>
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M100 232C78 222 80 204 98 194C120 182 124 166 104 154C84 140 60 132 60 104C60 88 66 76 72 70', 11)}</g>
+<path d="M92 146H108L104 236H96Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.2"/>
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M100 232C78 222 80 204 98 194', 11)}${tacaCobra(id, M, 'M104 154C84 140 60 132 60 104C60 88 66 76 72 70', 11)}</g>
+${tacaCabeca(id, M, 72, 70, -60, 1.1, x.gc, x.ge)}
+<circle cx="100" cy="174" r="11" fill="url(#${id}s)" stroke="${M.e}" stroke-width="1.2"/>${tacaPedra(id, M, 100, 174, 5)}
+<path d="M58 270C62 248 82 236 100 236C118 236 138 248 142 270Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.4"/>
+<path d="M70 252C80 244 90 241 100 241" fill="none" stroke="#FFF" stroke-opacity=".6" stroke-width="2"/>
+<path d="M50 270H150L154 284H46Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1"/>
+<path d="M46 284H154L156 296H44Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.2"/>
+${tacaFaisca(70, 70, 5, 0)}${tacaFaisca(132, 96, 4, 1.4)}${tacaFaisca(110, 28, 3.5, 2.6)}`,
+      clip: `<path d="M44 30H156C152 98 132 140 100 148C68 140 48 98 44 30Z"/><path d="M44 236H156V296H44Z"/>`,
+    }) },
+    // março: tridente saindo das ondas
+    { nome: 'Tridente das Marés', metal: 'ouro', faz: (id, M, x) => {
+      const ponta = (px, py, s) => `<path d="M${px} ${py - 16 * s}L${px + 6 * s} ${py}L${px + 2.6 * s} ${py - 1.5 * s}L${px} ${py + 3 * s}L${px - 2.6 * s} ${py - 1.5 * s}L${px - 6 * s} ${py}Z" fill="url(#${id}h)" stroke="${M.e}" stroke-width="1.3" stroke-linejoin="round"/>`;
+            return {
+        corpo: `<path d="M95.5 96H104.5V250H95.5Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M60 40C60 76 74 96 100 96C126 96 140 76 140 40" fill="none" stroke="${M.e}" stroke-width="11" stroke-linecap="round"/>
+<path d="M60 40C60 76 74 96 100 96C126 96 140 76 140 40" fill="none" stroke="url(#${id}o)" stroke-width="8" stroke-linecap="round"/>
+<path d="M100 96V30" stroke="${M.e}" stroke-width="11" stroke-linecap="round"/><path d="M100 96V30" stroke="url(#${id}o)" stroke-width="8" stroke-linecap="round"/>
+<path d="M58 60C58 76 66 88 80 93" fill="none" stroke="${M.b}" stroke-opacity=".6" stroke-width="1.6"/>
+${ponta(60, 40, 1.25)}${ponta(140, 40, 1.25)}${ponta(100, 30, 1.6)}
+<path d="M84 104H116L110 116H90Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.2"/>
+${tacaPedra(id, M, 100, 86, 9)}
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M104 246C86 238 82 224 100 214C118 204 118 188 100 178C82 168 82 152 100 142C114 134 112 124 100 120C90 117 80 120 74 128', 9)}</g>
+${tacaCabeca(id, M, 74, 128, -125, 1.05, x.gc, x.ge)}
+<path d="M44 296V258C52 246 64 244 72 254C78 240 94 236 102 250C110 238 126 238 132 252C140 244 152 246 156 258V296Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1.4"/>
+<path d="M44 258C52 246 64 244 72 254C78 240 94 236 102 250C110 238 126 238 132 252C140 244 152 246 156 258" fill="none" stroke="url(#${id}o)" stroke-width="4" stroke-linecap="round"/>
+<path d="M48 276C58 268 68 268 76 276C86 266 98 266 106 276C116 266 128 266 136 276C142 270 148 270 152 274" fill="none" stroke="#FFF" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+<circle cx="64" cy="266" r="2" fill="#FFF" opacity=".7"/><circle cx="118" cy="262" r="1.6" fill="#FFF" opacity=".7"/><circle cx="140" cy="284" r="2.2" fill="#FFF" opacity=".5"/>`,
+        clip: `<path d="M50 18H150V100L116 116V250H84V116L50 100Z"/><path d="M44 240H156V296H44Z"/>`,
+      };
+    } },
+    // abril: diamante gigante seguro por duas cobras
+    { nome: 'Diamante Eterno', metal: 'platina', faz: (id, M, x) => {
+      const cor = [x.gc, '#FFFFFF', x.g, x.ge, misturar(x.g, '#7FA8FF', .45), misturar(x.g, '#FFB3E6', .35)];
+      const top = [[64, 66], [82, 56], [100, 54], [118, 56], [136, 66]];
+      const cin = [[40, 92], [60, 96], [80, 98], [100, 99], [120, 98], [140, 96], [160, 92]];
+      let fac = '';
+      fac += `<path d="M64 66L82 56L100 54L118 56L136 66L100 74Z" fill="${cor[1]}" opacity=".9"/>`;
+      fac += `<path d="M40 92L64 66L100 74L60 96Z" fill="${cor[0]}"/><path d="M100 74L136 66L160 92L140 96Z" fill="${cor[2]}"/>`;
+      fac += `<path d="M60 96L100 74L100 99L80 98Z" fill="${cor[4]}"/><path d="M100 74L140 96L120 98L100 99Z" fill="${cor[5]}"/>`;
+      for (let i = 0; i < cin.length - 1; i++) fac += `<path d="M${cin[i].join(' ')}L${cin[i + 1].join(' ')}L100 176Z" fill="${cor[(i * 2 + 3) % cor.length]}" opacity="${i % 2 ? 1 : .85}"/>`;
+      fac += `<path d="M80 98L100 176L120 98" fill="none" stroke="#FFF" stroke-opacity=".5" stroke-width="1"/>`;
+      return {
+        corpo: `<ellipse cx="100" cy="112" rx="84" ry="78" fill="url(#${id}u)" class="taca-aura"/>
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M86 246C58 232 30 204 40 164C48 134 30 120 30 100', 12)}${tacaCobra(id, M, 'M114 246C142 232 170 204 160 164C152 134 170 120 170 100', 12)}</g>
+${fac}
+<path d="M64 66L82 56L100 54L118 56L136 66L160 92L100 176L40 92Z" fill="none" stroke="${M.e}" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M40 92L60 96L80 98L100 99L120 98L140 96L160 92" fill="none" stroke="${M.e}" stroke-width="1"/>
+<path d="M70 64L84 58" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/>
+${tacaCabeca(id, M, 30, 100, -60, 1.15, x.ge, '#000')}
+<g transform="translate(200 0) scale(-1 1)">${tacaCabeca(id, M, 30, 100, -60, 1.15, x.ge, '#000')}</g>
+<path d="M70 296L76 246H124L130 296Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.4"/>
+<path d="M66 246H134L130 236H70Z" fill="url(#${id}v)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M78 262H122M80 278H120" stroke="${M.e}" stroke-opacity=".35" stroke-width="1"/>
+${tacaPedra(id, M, 100, 270, 6)}
+${tacaFaisca(62, 60, 7, 0)}${tacaFaisca(146, 120, 6, 1.1)}${tacaFaisca(110, 40, 5, 2.2)}${tacaFaisca(78, 140, 4.5, 3)}`,
+        clip: `<path d="M64 66L100 54L136 66L160 92L100 176L40 92Z"/><path d="M66 236H134L130 296H70Z"/>`,
+      };
+    } },
+    // maio: taça clássica com alças de cobra e coroa de louros
+    { nome: 'Taça dos Louros', metal: 'ouro', faz: (id, M, x) => {
+      let folhas = '';
+      for (const lado of [-1, 1]) for (let i = 0; i < 7; i++) {
+        const a = (200 - i * 22) * Math.PI / 180;
+        const px = tacaN(100 + lado * Math.cos(a) * -30), py = tacaN(98 - Math.sin(a) * 26);
+        const rot = tacaN(lado * (i * 22 - 110));
+        folhas += `<ellipse cx="${px}" cy="${py}" rx="6.5" ry="2.8" transform="rotate(${rot} ${px} ${py})" fill="url(#${id}g)" stroke="${M.e}" stroke-width=".8"/>`;
+      }
+      return {
+        corpo: `<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M62 122C38 128 22 108 26 84C30 62 44 56 54 60', 10)}${tacaCobra(id, M, 'M138 122C162 128 178 108 174 84C170 62 156 56 146 60', 10)}</g>
+${tacaCabeca(id, M, 54, 60, -20, 1, x.gc, x.ge)}<g transform="translate(200 0) scale(-1 1)">${tacaCabeca(id, M, 54, 60, -20, 1, x.gc, x.ge)}</g>
+<path d="M54 46H146C146 112 128 146 100 152C72 146 54 112 54 46Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.6"/>
+<path d="M64 54C64 100 76 130 92 142" fill="none" stroke="${M.b}" stroke-opacity=".55" stroke-width="2.4"/>
+<rect x="49" y="38" width="102" height="11" rx="4" fill="url(#${id}v)" stroke="${M.e}" stroke-width="1.4"/>
+${folhas}
+<path d="M100 84L110 90V104L100 110L90 104V90Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1.2"/><path d="M90 90L100 96L110 90M100 96V110" fill="none" stroke="#FFF" stroke-opacity=".45" stroke-width=".8"/>
+<path d="M92 150H108L104 198H96Z" fill="url(#${id}c)" stroke="${M.e}" stroke-width="1.2"/>
+<ellipse cx="100" cy="174" rx="12" ry="6" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M68 230C72 212 86 198 100 198C114 198 128 212 132 230Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.4"/>
+<rect x="60" y="230" width="80" height="66" rx="2" fill="url(#${id}p)" stroke="${M.e}" stroke-width="1.2"/>
+<rect x="60" y="230" width="80" height="7" fill="url(#${id}o)"/><rect x="60" y="289" width="80" height="7" fill="url(#${id}o)"/>
+<rect x="60" y="256" width="80" height="12" fill="url(#${id}g)"/><path d="M60 256H140M60 268H140" stroke="${M.e}" stroke-width="1"/>`,
+        clip: `<path d="M20 38H180V130H130L100 152L70 130H20Z"/><path d="M60 198H140V296H60Z"/>`,
+      };
+    } },
+    // junho: ouroboros (cobra mordendo o rabo) com uma pérola no meio
+    { nome: 'Ouroboros de Pérola', metal: 'rose', faz: (id, M, x) => {
+      const cx = 100, cy = 98, r = 56;
+      const pt = (gr) => [tacaN(cx + r * Math.cos(gr * Math.PI / 180)), tacaN(cy + r * Math.sin(gr * Math.PI / 180))];
+      const [ax, ay] = pt(-62), [bx, by] = pt(-102);
+      return {
+        corpo: `<circle cx="100" cy="98" r="52" fill="url(#${id}u)" class="taca-aura"/>
+<path d="M95 150H105V230H95Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.2"/><ellipse cx="100" cy="190" rx="10" ry="5" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.1"/>
+<path d="M74 72L86 84M126 72L114 84M74 124L86 112M126 124L114 112" stroke="url(#${id}o)" stroke-width="3"/>
+<circle cx="100" cy="98" r="28" fill="url(#${id}r)" stroke="${misturar(x.g, '#000', .35)}" stroke-width="1"/>
+<circle cx="100" cy="98" r="28" fill="url(#${id}i)" opacity=".5"/>
+<ellipse cx="90" cy="86" rx="9" ry="6" fill="#FFF" opacity=".85" transform="rotate(-35 90 86)"/>
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, `M${ax} ${ay}A${r} ${r} 0 1 1 ${bx} ${by}`, 15)}
+<path d="M${bx} ${by}L${tacaN(bx - 2)} ${tacaN(by - 1)}" stroke="${M.e}" stroke-width="7"/></g>
+${tacaCabeca(id, M, ax, ay, -150, 1.7, x.gc, x.ge)}
+<path d="M84 246C84 234 92 226 100 222C108 226 116 234 116 246Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M70 250C76 236 88 230 96 236M130 250C124 236 112 230 104 236" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M56 296C56 266 76 248 100 248C124 248 144 266 144 296Z" fill="url(#${id}s)" stroke="${M.e}" stroke-width="1.4"/>
+<path d="M62 278C70 270 84 266 100 266C116 266 130 270 138 278" fill="none" stroke="url(#${id}g)" stroke-width="5"/>
+${tacaPedra(id, M, 100, 286, 4)}`,
+        clip: `<circle cx="100" cy="98" r="66"/><path d="M56 222H144V296H56Z"/>`,
+      };
+    } },
+    // julho: espada cravada na pedra, a guarda são duas cobras
+    { nome: 'Lâmina Rubi', metal: 'ouro', faz: (id, M, x) => ({
+      corpo: `<path d="M90 100H110L108 238L100 262L92 238Z" fill="url(#${id}a)" stroke="#1A202A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M100 104V244" stroke="#5B6678" stroke-width="2"/><path d="M95 104V236" stroke="#FFF" stroke-opacity=".7" stroke-width="1.2"/>
+<path d="M52 262L60 236L80 226L92 232H108L124 222L144 234L150 262L154 296H46Z" fill="url(#${id}t)" stroke="#120E0B" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M66 244L76 256L72 270M128 236L120 252L132 266M96 248L104 262" fill="none" stroke="${x.g}" stroke-width="1.6" stroke-opacity=".8"/>
+<path d="M60 240L80 230M126 226L142 236" stroke="#FFF" stroke-opacity=".18" stroke-width="2"/>
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M100 96C84 100 66 100 56 88', 11)}${tacaCobra(id, M, 'M100 96C116 100 134 100 144 88', 11)}</g>
+${tacaCabeca(id, M, 56, 88, -150, 1.2, x.gc, x.ge)}<g transform="translate(200 0) scale(-1 1)">${tacaCabeca(id, M, 56, 88, -150, 1.2, x.gc, x.ge)}</g>
+<rect x="93" y="38" width="14" height="52" rx="3" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M93 46L107 52M93 56L107 62M93 66L107 72M93 76L107 82" stroke="${M.e}" stroke-opacity=".6" stroke-width="1.6"/>
+<path d="M88 88H112L108 102H92Z" fill="url(#${id}v)" stroke="${M.e}" stroke-width="1.2"/>
+${tacaPedra(id, M, 100, 95, 5)}
+<circle cx="100" cy="28" r="13" fill="url(#${id}s)" stroke="${M.e}" stroke-width="1.4"/>${tacaPedra(id, M, 100, 28, 8)}
+<path d="M100 10L104 15H96Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1"/>`,
+      clip: `<path d="M86 12H114V100H112L108 238L100 262L92 238L88 100H86Z"/><path d="M40 78H160V104H40Z"/><path d="M46 222H154V296H46Z"/>`,
+    }) },
+    // agosto: taça com asas abertas e uma cobra saindo de dentro
+    { nome: 'Asas de Peridoto', metal: 'ouro', faz: (id, M, x) => {
+      let asa = '';
+      const pena = (ang, len, larg) => `<path transform="translate(72 98) rotate(${ang})" d="M0 0Q${tacaN(len * .5)} ${-larg} ${len} 0Q${tacaN(len * .5)} ${larg} 0 0Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1"/>`;
+      for (let i = 0; i < 8; i++) asa += pena(-172 + i * 13, tacaN(48 + 38 * Math.sin(Math.PI * (i + .6) / 8)), 12);
+      for (let i = 0; i < 7; i++) asa += pena(-168 + i * 14, tacaN(34 + 18 * Math.sin(Math.PI * (i + .6) / 7)), 11);
+      for (let i = 0; i < 5; i++) asa += pena(-156 + i * 17, 30, 10);
+      return {
+        corpo: `${asa}<g transform="translate(200 0) scale(-1 1)">${asa}</g>
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M104 76C110 62 92 54 94 40C96 28 108 24 114 22', 10)}</g>
+${tacaCabeca(id, M, 114, 22, -15, 1.1, x.gc, x.ge)}
+<path d="M66 72H134C134 118 122 140 100 146C78 140 66 118 66 72Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.6"/>
+<path d="M74 80C74 112 82 130 92 138" fill="none" stroke="${M.b}" stroke-opacity=".55" stroke-width="2.2"/>
+<ellipse cx="100" cy="72" rx="36" ry="7" fill="${M.e}"/><ellipse cx="100" cy="70" rx="38" ry="6" fill="none" stroke="url(#${id}v)" stroke-width="4"/>
+<path d="M100 92L114 106L100 124L86 106Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1.3"/><path d="M86 106H114M100 92L95 106L100 124L105 106Z" fill="none" stroke="#FFF" stroke-opacity=".5" stroke-width=".8"/>
+<path d="M92 146H108L105 200H95Z" fill="url(#${id}c)" stroke="${M.e}" stroke-width="1.2"/>
+<ellipse cx="100" cy="166" rx="11" ry="5" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.1"/>
+<path d="M72 236L95 200H105L128 236Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M60 236H140V250H60Z" fill="url(#${id}v)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M64 250H136L142 274H58Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M54 274H146L150 296H50Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.2"/>`,
+        clip: `<path d="M2 20H198L134 146H66Z"/><path d="M50 196H150V296H50Z"/>`,
+      };
+    } },
+    // setembro: escudo de safira com duas cobras cruzadas
+    { nome: 'Escudo de Safira', metal: 'platina', faz: (id, M, x) => ({
+      corpo: `<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M62 236C70 190 112 150 132 104C144 76 150 52 160 36', 11)}${tacaCobra(id, M, 'M138 236C130 190 88 150 68 104C56 76 50 52 40 36', 11)}</g>
+${tacaCabeca(id, M, 160, 36, -60, 1.2, x.gc, x.ge)}<g transform="translate(200 0) scale(-1 1)">${tacaCabeca(id, M, 160, 36, -60, 1.2, x.gc, x.ge)}</g>
+<path d="M50 44H150V100C150 146 128 172 100 190C72 172 50 146 50 100Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.8"/>
+<path d="M60 54H140V100C140 140 122 162 100 178C78 162 60 140 60 100Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M60 54H140V76C120 70 80 70 60 76Z" fill="#FFF" opacity=".16"/>
+<path d="M60 116L100 136L140 116" fill="none" stroke="url(#${id}o)" stroke-width="5"/>
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M114 72C104 64 84 66 84 80C84 94 116 94 116 108C116 122 96 126 86 118', 8)}</g>
+${tacaCabeca(id, M, 114, 72, -150, .85, x.gc, x.ge)}
+${tacaPedra(id, M, 100, 160, 5)}
+<path d="M70 44V36M100 44V32M130 44V36" stroke="url(#${id}o)" stroke-width="6" stroke-linecap="round"/>
+${tacaPedra(id, M, 100, 30, 4.5)}
+<path d="M95 188H105L106 240H94Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M60 240H140L146 262H54Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.3"/>
+<path d="M54 262H146V278H54Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1.1"/>
+<path d="M50 278H150L154 296H46Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.2"/>`,
+      clip: `<path d="M50 28H150V100C150 146 128 172 100 190C72 172 50 146 50 100Z"/><path d="M46 240H154V296H46Z"/>`,
+    }) },
+    // outubro: a taça da T1 (duas cobras trançadas segurando o globo)
+    { nome: 'Taça das Cobras', metal: 'ouro', faz: (id, M, x) => {
+      const faixa = (y1, y2, fill) => {
+        const w = (y) => 30 + (y - 236) * 0.2;
+        return `<path d="M${100 - w(y1)} ${y1}H${100 + w(y1)}L${100 + w(y2)} ${y2}H${100 - w(y2)}Z" fill="${fill}"/>`;
+      };
+      const cobraLow = 'M76 254C68 226 124 222 120 196';
+      const cobraUp = 'M120 196C117 166 58 168 56 134C54 112 42 94 48 70C53 48 64 34 80 31';
+      const cabeca = tacaCabeca(id, M, 80, 31, -12, 1, x.gc, x.ge);
+      const lado = (inv) => `<g${inv ? ' transform="translate(200 0) scale(-1 1)"' : ''}>`;
+      return {
+        corpo: `<path d="M84 236C93 220 95 205 95 190C95 165 86 140 78 120H122C114 140 105 165 105 190C105 205 107 220 116 236Z" fill="url(#${id}c)"/>
 <circle cx="100" cy="78" r="44" fill="url(#${id}s)"/>
 <g fill="none" stroke="#6B3A06" stroke-opacity=".45" stroke-width="1.4">
 <ellipse cx="100" cy="78" rx="18" ry="44"/><ellipse cx="100" cy="78" rx="33" ry="44"/><path d="M56 78H144M61 56C85 64 115 64 139 56M61 100C85 92 115 92 139 100"/></g>
@@ -302,18 +519,120 @@
 <path d="M87 74H113M100 62L95 74L100 98L105 74Z" fill="none" stroke="#FFF" stroke-opacity=".45" stroke-width=".8"/>
 <ellipse cx="84" cy="56" rx="13" ry="8" fill="#FFF" opacity=".45" transform="rotate(-30 84 56)"/>
 <g fill="none" stroke-linecap="round">
-${lado(true)}${cobra(cobraLow)}</g>
-${lado(false)}${cobra(cobraLow)}${cobra(cobraUp)}</g>
-${lado(true)}${cobra(cobraUp)}</g>
+${lado(true)}${tacaCobra(id, M, cobraLow)}</g>
+${lado(false)}${tacaCobra(id, M, cobraLow)}${tacaCobra(id, M, cobraUp)}</g>
+${lado(true)}${tacaCobra(id, M, cobraUp)}</g>
 </g>
 ${lado(false)}${cabeca}</g>${lado(true)}${cabeca}</g>
 ${faixa(236, 245, `url(#${id}o)`)}${faixa(245, 261, `url(#${id}g)`)}${faixa(261, 267, `url(#${id}o)`)}${faixa(267, 283, `url(#${id}g)`)}${faixa(283, 296, `url(#${id}o)`)}
-<path d="M72 248H128M70 274H130" stroke="#FFF" stroke-opacity=".35" stroke-width="1"/>
+<path d="M72 248H128M70 274H130" stroke="#FFF" stroke-opacity=".35" stroke-width="1"/>`,
+        clip: `<circle cx="100" cy="78" r="44"/><path d="M84 236C93 220 95 205 95 190C95 165 86 140 78 120H122C114 140 105 165 105 190C105 205 107 220 116 236Z"/><path d="M70 236H130L142 296H58Z"/>`,
+      };
+    } },
+    // novembro: tocha com chama de topázio e uma cobra enrolada no cabo
+    { nome: 'Chama de Topázio', metal: 'ouro', faz: (id, M, x) => {
+      const meia = (y) => 9 + (250 - y) * 9 / 118;
+      const esp = tacaEspiral(id, M, [232, 202, 172], meia, 10);
+      return {
+        corpo: `<ellipse cx="100" cy="66" rx="66" ry="68" fill="url(#${id}u)" class="taca-aura"/>
+<g class="taca-chama"><path d="M100 8C110 34 140 46 138 76C137 94 122 106 100 106C78 106 63 94 62 76C61 56 78 48 82 28C88 42 92 48 96 46C98 34 96 22 100 8Z" fill="url(#${id}f)" stroke="${x.ge}" stroke-width="1.2"/>
+<path d="M100 40C106 58 122 66 120 84C119 96 110 104 100 104C90 104 81 96 80 84C79 70 90 66 92 54C95 62 97 64 99 62C100 54 98 48 100 40Z" fill="${x.gc}"/>
+<path d="M100 66C104 76 110 82 109 90C108 98 104 102 100 102C96 102 92 98 91 90C90 82 97 78 100 66Z" fill="#FFF8E6"/></g>
+${esp.tr}
+<path d="M91 250L82 132H118L109 250Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.3"/>
+<path d="M90 236H110M89 216H111M88 186H112M86 156H114" stroke="${M.e}" stroke-opacity=".35" stroke-width="1.2"/>
+${esp.fr}
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, `M${tacaN(100 - meia(142) - 4)} 135C66 132 54 128 48 114`, 10)}</g>
+${tacaCabeca(id, M, 48, 114, -105, 1.15, x.gc, x.ge)}
+<path d="M58 100H142L122 134H78Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="54" y="96" width="92" height="9" rx="3" fill="url(#${id}v)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M78 112L84 118L78 124L72 118ZM100 114L106 120L100 126L94 120ZM122 112L128 118L122 124L116 118Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1"/>
+<path d="M76 250H124L132 266H68Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.3"/>
+<path d="M66 266H134V278H66Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1.1"/>
+<path d="M58 278H142L148 296H52Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.2"/>`,
+        clip: `<path d="M54 96H146L118 134L109 250H134L148 296H52L66 250H91L82 134Z"/>`,
+      };
+    } },
+    // dezembro: estrela turquesa sustentada por duas cobras
+    { nome: 'Estrela Turquesa', metal: 'rose', faz: (id, M, x) => {
+      const cx = 100, cy = 76, R = 56, r = 23;
+      const p = (ang, rr) => [tacaN(cx + rr * Math.cos(ang * Math.PI / 180)), tacaN(cy + rr * Math.sin(ang * Math.PI / 180))];
+      let fac = '';
+      for (let k = 0; k < 5; k++) {
+        const a = -90 + k * 72;
+        const P = p(a, R), Ia = p(a - 36, r), Ib = p(a + 36, r);
+        const luz = (ang) => (1 + Math.cos((ang + 135) * Math.PI / 180)) / 2;
+        fac += `<path d="M${cx} ${cy}L${Ia.join(' ')}L${P.join(' ')}Z" fill="${misturar(M.d, M.l, .15 + .8 * luz(a - 18))}"/>`;
+        fac += `<path d="M${cx} ${cy}L${P.join(' ')}L${Ib.join(' ')}Z" fill="${misturar(M.d, M.l, .15 + .8 * luz(a + 18))}"/>`;
+      }
+      const contorno = Array.from({ length: 10 }, (_, i) => p(-90 + i * 36, i % 2 ? r : R).join(' ')).join('L');
+      let raios = '';
+      for (let i = 0; i < 10; i++) { const [ax, ay] = p(-90 + i * 36 + 18, 30), [bx, by] = p(-90 + i * 36 + 18, 74); raios += `M${ax} ${ay}L${bx} ${by}`; }
+      return {
+        corpo: `<path class="taca-aura" d="${raios}" stroke="${x.g}" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M94 104H106V250H94Z" fill="url(#${id}O)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M94 128L106 138M94 152L106 162M94 176L106 186M94 200L106 210M94 224L106 234" stroke="${M.e}" stroke-opacity=".35" stroke-width="1.4"/>
+<g fill="none" stroke-linecap="round">${tacaCobra(id, M, 'M90 248C56 236 42 206 58 178C70 158 58 140 62 128', 11)}${tacaCobra(id, M, 'M110 248C144 236 158 206 142 178C130 158 142 140 138 128', 11)}</g>
+${tacaCabeca(id, M, 62, 128, -70, 1.15, x.gc, x.ge)}<g transform="translate(200 0) scale(-1 1)">${tacaCabeca(id, M, 62, 128, -70, 1.15, x.gc, x.ge)}</g>
+${fac}<path d="M${contorno}Z" fill="none" stroke="${M.e}" stroke-width="1.6" stroke-linejoin="round"/>
+${tacaPedra(id, M, cx, cy, 12)}
+<circle cx="100" cy="196" r="9" fill="url(#${id}s)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M70 250H130V262H70Z" fill="url(#${id}v)" stroke="${M.e}" stroke-width="1.2"/>
+<path d="M62 262H138V278H62Z" fill="url(#${id}g)" stroke="${M.e}" stroke-width="1.1"/>
+<path d="M54 278H146V296H54Z" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1.2"/>
+${tacaFaisca(40, 40, 5, 0)}${tacaFaisca(162, 112, 4.5, 1.3)}${tacaFaisca(150, 26, 4, 2.4)}`,
+        clip: `<path d="M${contorno}Z"/><path d="M54 250H146V296H54Z"/>`,
+      };
+    } },
+  ];
+  const tacaDoMes = (mes) => TACAS[mes % 12];
+  let trofeuSeq = 0;
+  // mes 0-11; nick vazio = troféu ainda em disputa
+  function trofeuSVG(mes, ano, nick) {
+    const id = 'tf' + (++trofeuSeq);
+    const taca = tacaDoMes(mes);
+    const M = METAIS_TACA[taca.metal];
+    const g = GEMAS[mes % 12][1];
+    const x = { g, gc: misturar(g, '#FFFFFF', 0.55), ge: misturar(g, '#000000', 0.55) };
+    const mesTxt = new Date(ano, mes, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
+    const bruto = nick ? nick.toUpperCase() : 'EM DISPUTA';
+    const placa = escXml(bruto);
+    const fonte = Math.min(15, Math.round(80 / (bruto.length * 0.47) * 10) / 10); // nick grande diminui pra caber na placa
+    const { corpo, clip } = taca.faz(id, M, x);
+    return `<svg class="trofeu-svg" viewBox="0 0 200 340" role="img" aria-label="${escXml(taca.nome)}, temporada de ${mesTxt} ${ano}${nick ? ', campeão ' + escXml(nick) : ''}" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="${id}o" gradientUnits="userSpaceOnUse" x1="36" y1="0" x2="164" y2="0">
+<stop offset="0" stop-color="${M.d}"/><stop offset=".28" stop-color="${M.m}"/><stop offset=".42" stop-color="${M.l}"/><stop offset=".58" stop-color="${M.m2}"/><stop offset="1" stop-color="${M.d2}"/></linearGradient>
+<linearGradient id="${id}O" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="${M.d}"/><stop offset=".3" stop-color="${M.m}"/><stop offset=".45" stop-color="${M.l}"/><stop offset=".62" stop-color="${M.m2}"/><stop offset="1" stop-color="${M.d2}"/></linearGradient>
+<linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.l}"/><stop offset=".5" stop-color="${M.m}"/><stop offset="1" stop-color="${M.d}"/></linearGradient>
+<linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="${M.esc}"/><stop offset=".45" stop-color="${M.mid}"/><stop offset="1" stop-color="${M.e}"/></linearGradient>
+<radialGradient id="${id}s" cx=".36" cy=".3" r=".75">
+<stop offset="0" stop-color="${M.b}"/><stop offset=".25" stop-color="${M.m}"/><stop offset=".7" stop-color="${M.mid}"/><stop offset="1" stop-color="${M.d2}"/></radialGradient>
+<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.l}"/><stop offset=".5" stop-color="${M.m2}"/><stop offset="1" stop-color="${M.d}"/></linearGradient>
+<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="${x.gc}"/><stop offset=".45" stop-color="${g}"/><stop offset="1" stop-color="${x.ge}"/></linearGradient>
+<radialGradient id="${id}r" cx=".38" cy=".34" r=".7">
+<stop offset="0" stop-color="#FFF"/><stop offset=".25" stop-color="${x.gc}"/><stop offset=".65" stop-color="${g}"/><stop offset="1" stop-color="${x.ge}"/></radialGradient>
+<radialGradient id="${id}u"><stop offset="0" stop-color="${x.gc}" stop-opacity=".7"/><stop offset=".45" stop-color="${g}" stop-opacity=".28"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id}i" cx=".7" cy=".75" r=".6"><stop offset="0" stop-color="#FF9FD0"/><stop offset=".5" stop-color="#9FE0FF" stop-opacity=".6"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id}f" cx=".5" cy=".85" r=".9"><stop offset="0" stop-color="#FFF6D0"/><stop offset=".3" stop-color="${x.gc}"/><stop offset=".7" stop-color="${g}"/><stop offset="1" stop-color="${x.ge}"/></radialGradient>
+<linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5B6678"/><stop offset=".35" stop-color="#E6ECF4"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#A9B4C4"/><stop offset="1" stop-color="#3A4352"/></linearGradient>
+<linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A5048"/><stop offset=".5" stop-color="#3A322C"/><stop offset="1" stop-color="#1C1714"/></linearGradient>
+<linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#2E2016"/><stop offset="1" stop-color="#0C0806"/></linearGradient>
+<linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1">
+<stop offset=".35" stop-color="#FFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFF" stop-opacity=".75"/><stop offset=".65" stop-color="#FFF" stop-opacity="0"/></linearGradient>
+<clipPath id="${id}k">${clip}</clipPath>
+</defs>
+<ellipse cx="100" cy="334" rx="74" ry="5" fill="#000" opacity=".55"/>
+${corpo}
 <g class="trofeu-brilho" clip-path="url(#${id}k)"><rect x="-200" y="0" width="160" height="340" fill="url(#${id}b)"/></g>
-<path d="M44 296H156L164 332H36Z" fill="url(#${id}p)" stroke="#8A5A14" stroke-width="1.5"/>
-<rect x="58" y="303" width="84" height="25" rx="3" fill="url(#${id}o)" stroke="#3E2304" stroke-width="1"/>
-<text x="100" y="312.5" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-size="7" font-weight="700" letter-spacing="1.5" fill="#3E2304">${mesTxt} · ${ano}</text>
-<text x="100" y="325" text-anchor="middle" font-family="Teko, Impact, sans-serif" font-weight="700" fill="#2A1703" font-size="${fonte}">${placa}</text>
+<path d="M44 296H156L164 332H36Z" fill="url(#${id}p)" stroke="${M.d}" stroke-width="1.5"/>
+<rect x="58" y="303" width="84" height="25" rx="3" fill="url(#${id}o)" stroke="${M.e}" stroke-width="1"/>
+<text x="100" y="312.5" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-size="7" font-weight="700" letter-spacing="1.5" fill="${M.e}">${mesTxt} · ${ano}</text>
+<text x="100" y="325" text-anchor="middle" font-family="Teko, Impact, sans-serif" font-weight="700" fill="${M.e}" font-size="${fonte}">${placa}</text>
 </svg>`;
   }
   function trofeuDe(t, cls = '') {
@@ -325,6 +644,11 @@ ${faixa(236, 245, `url(#${id}o)`)}${faixa(245, 261, `url(#${id}g)`)}${faixa(261,
   // "2026-09": vai no link ?trofeu= e marca qual cerimônia já foi vista
   const chaveTemp = (t) => { const d = new Date(t.inicio); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
   const gemaDe = (t) => GEMAS[new Date(t.inicio).getMonth()];
+  // "Chama de Topázio"; quando o nome não diz a pedra, ela vem junto
+  function nomeDaTaca(t) {
+    const nome = tacaDoMes(new Date(t.inicio).getMonth()).nome, pedra = gemaDe(t)[0];
+    return nome.includes(pedra) ? nome : `${nome} · ${pedra}`;
+  }
   function rotTemp(t) {
     const ano = new Date(t.inicio).getFullYear();
     return `${nomeMes(t.inicio).toUpperCase()}${ano !== new Date().getFullYear() ? ' ' + ano : ''}`;
@@ -3482,7 +3806,7 @@ ${M ? `<g class="md-brilho" clip-path="url(#${id}k)"><rect x="-80" y="30" width=
     if (i < 0) return false;
     const t = temps[i];
     const c = t.top[0], vice = t.top[1];
-    const [gemaNome, gemaCor] = gemaDe(t);
+    const gemaCor = gemaDe(t)[1];
     const ano = new Date(t.inicio).getFullYear();
     const minha = !t.atual && lerEu() === c.chave;
     const confete = t.atual ? null : el('div', { class: 'cer-confete', 'aria-hidden': 'true' },
@@ -3509,7 +3833,7 @@ ${M ? `<g class="md-brilho" clip-path="url(#${id}k)"><rect x="-80" y="30" width=
           el('span', { class: 'tt-pts', text: ptsTxt(j.pontos) })))),
         t.top.length > 5 ? el('p', { class: 'cer-mais', text: `${t.top.length} jogadores pontuaram nessa temporada` }) : null,
         t.atual ? null : patentesDaCerimonia(t),
-        el('p', { class: 'cer-gema' }, el('span', { class: 'cer-gema-cor', 'aria-hidden': 'true' }), `Pedra da temporada: ${gemaNome}`),
+        el('p', { class: 'cer-gema' }, el('span', { class: 'cer-gema-cor', 'aria-hidden': 'true' }), nomeDaTaca(t)),
         el('div', { class: 'linha-btns' },
           el('button', { type: 'button', class: 'btn btn-sec', onclick: () => compartilharTrofeu(t) }, svg(ICONE_LINK, 18), 'Compartilhar'),
           el('button', { type: 'button', class: 'btn btn-pri', onclick: () => abrirPerfil(c.chave) }, t.atual ? 'Ver o líder' : 'Ver o campeão'))));
