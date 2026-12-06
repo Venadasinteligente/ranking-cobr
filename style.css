@@ -423,6 +423,14 @@ td .cem-chip { margin-left: 0; }
 .tr-item:nth-child(2n) .trofeu-brilho rect { animation-delay: 1.8s; }
 .tr-item:nth-child(3n) .trofeu-brilho rect { animation-delay: 3.1s; }
 @keyframes brilhoTaca { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(560px); } }
+/* detalhes vivos de algumas taças: chama da tocha, faíscas e aura da pedra */
+.taca-chama { transform-box: fill-box; transform-origin: 50% 100%; animation: tacaChama 1.6s ease-in-out infinite alternate; }
+@keyframes tacaChama { 0% { transform: scale(1, 1) skewX(0); } 40% { transform: scale(.97, 1.05) skewX(2deg); } 100% { transform: scale(1.02, .96) skewX(-2deg); } }
+.taca-faisca { transform-box: fill-box; transform-origin: center; opacity: 0; animation: tacaFaisca 3.2s ease-in-out infinite; }
+@keyframes tacaFaisca { 0%, 70%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 82% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.taca-aura { animation: tacaAura 3s ease-in-out infinite alternate; }
+@keyframes tacaAura { from { opacity: .35; } to { opacity: .9; } }
+.tr-disputa .taca-chama, .tr-disputa .taca-faisca, .tr-disputa .taca-aura, .tr-fantasma .taca-chama, .tr-fantasma .taca-faisca, .tr-fantasma .taca-aura { animation: none; }
 .tr-info { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 14px; }
 .tr-mes { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .tr-mes span { font-family: var(--f-titulo); font-size: 26px; font-weight: 700; letter-spacing: 1px; line-height: 1; }
